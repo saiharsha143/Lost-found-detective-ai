@@ -54,6 +54,21 @@ docker run --rm -p 3000:3000 -e GEMINI_API_KEY="your-key" -v lost-found-data:/ap
 
 The container syncs the SQLite schema on startup. Mount `/app/data` to preserve the SQLite database across container restarts. Add `GEMINI_API_KEY` as a secret in the hosting environment; do not commit `.env`.
 
+### Netlify
+
+The GitHub Actions workflow at `.github/workflows/netlify-deploy.yml` deploys to Netlify on pushes to `main` and can also be run manually from the Actions tab. It uses the Netlify CLI and the build command in `netlify.toml`, which generates the PostgreSQL Prisma client, syncs the database schema, and builds the app.
+
+Add these repository **Actions secrets** in GitHub under Settings → Secrets and variables → Actions:
+
+- `NETLIFY_AUTH_TOKEN` — a Netlify personal access token.
+- `NETLIFY_SITE_ID` — the Netlify site ID.
+- `DATABASE_URL` — connection URL for your hosted PostgreSQL database (include `?sslmode=require` if required by your provider).
+- `GEMINI_API_KEY` — optional; omit or leave empty to use the local AI fallbacks.
+
+Also set `DATABASE_URL` and, if used, `GEMINI_API_KEY` in the Netlify site environment so deployed server functions can access them. If Netlify's Git-based production builds are enabled too, disable them to avoid duplicate deployments.
+
+The workflow updates the database schema with `prisma db push`. Keep `prisma/schema.postgres.prisma` in sync with `prisma/schema.prisma`; the latter remains the SQLite schema for local development and Docker.
+
 ### Vercel
 
 `vercel.json` configures the Next.js build. Set `GEMINI_API_KEY` and `DATABASE_URL` in the Vercel project settings. A local SQLite file is suitable for development and single-instance deployments, not Vercel’s ephemeral serverless filesystem. For persistent serverless deployment, migrate the Prisma datasource to PostgreSQL (for example, managed Postgres), set the corresponding connection URL, and run migrations during deployment.

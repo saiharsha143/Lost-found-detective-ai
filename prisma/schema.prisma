@@ -1,0 +1,70 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Item {
+  id            String   @id @default(cuid())
+  caseId        String   @unique
+  status        String
+  category      String
+  title         String
+  description   String
+  brand         String?
+  color         String?
+  distinctMarks String?
+  aiTags        String?
+  aiEmbedding   String?
+  embeddingModel String?
+  hiddenDetails String
+  imageUrl      String?
+  latitude      Float
+  longitude     Float
+  location      String
+  occurredAt    DateTime
+  contactEmail  String?
+  recovered     Boolean  @default(false)
+  createdAt     DateTime @default(now())
+  lostMatches   Match[]  @relation("LostItem")
+  foundMatches  Match[]  @relation("FoundItem")
+}
+
+model Match {
+  id                 String   @id @default(cuid())
+  lostItemId         String
+  foundItemId        String
+  imageScore         Int
+  textScore          Int
+  locationTimeScore  Int
+  overallScore       Int
+  status             String   @default("potential")
+  createdAt          DateTime @default(now())
+  lostItem           Item     @relation("LostItem", fields: [lostItemId], references: [id], onDelete: Cascade)
+  foundItem          Item     @relation("FoundItem", fields: [foundItemId], references: [id], onDelete: Cascade)
+  sessions           VerificationSession[]
+
+  @@unique([lostItemId, foundItemId])
+}
+
+model VerificationSession {
+  id        String   @id @default(cuid())
+  matchId   String
+  questions String
+  attempts  Int      @default(0)
+  passed    Boolean  @default(false)
+  createdAt DateTime @default(now())
+  match     Match    @relation(fields: [matchId], references: [id], onDelete: Cascade)
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  title     String
+  body      String
+  kind      String   @default("match")
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
