@@ -4,7 +4,7 @@ An AI-assisted lost-and-found workspace built with Next.js App Router, TypeScrip
 
 ## Local setup
 
-Requirements: Node.js 20.9 or later and npm.
+Requirements: Node.js 22 or later and npm.
 
 ```powershell
 npm install
