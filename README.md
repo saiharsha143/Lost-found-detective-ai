@@ -30,9 +30,9 @@ The configured Gemini model is `gemini-3.8-flash`. Ensure the Google AI project 
 1. Submit a lost or found report with item details, a photo, and map location.
 2. The matching route scores the report against opposite-status cases using item attributes, description overlap, geographic distance, and report times.
 3. A potential match appears in the investigation dashboard. The claimant answers private questions generated from the finder’s hidden details.
-4. Finder contact information is returned only after the verification challenge passes. Both parties can then complete the checklist and close the case as recovered.
+4. Finder contact information is returned only after the verification challenge passes. Both parties can then use the QR recovery pass, follow its case timeline, complete the checklist, and close the case as recovered.
 
-`GET /api/match` deliberately returns only public case fields. Private clues and contact details are excluded from public pages and match listings.
+Use **Ctrl+K** (or **Cmd+K**) or the header search button to search open cases by title, category, or case ID. `GET /api/match` and `GET /api/items` return only public case fields; private clues and contact details are excluded from public pages and search results.
 
 ## Scripts
 
